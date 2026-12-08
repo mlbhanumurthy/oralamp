@@ -87,7 +87,7 @@ For a single server, run `npm run build` in `frontend/`. Flask then serves the b
 The production image serves the built React app and Flask API from one HTTPS origin, so the existing UI, session cookies, API routes, and language settings work without a separate frontend host. Railway is configured to build the root `Dockerfile`, run the idempotent schema bootstrap, and health-check `/api/health`.
 
 1. Create a GitHub repository and push this project. Install Git LFS before adding files: `git lfs install`. The `.gitattributes` file stores the 418 MB classifier and its reference array in LFS; use `git add -f backend/ml/weights/hybrid_convnext_effv2_attention_BEST.keras backend/ml/weights/hybrid_convnext_effv2_attention_gate_reference.npy` to include them. The small threshold and gate JSON files are not ignored. The candidate weights, local `.env`, uploads, WAMP data, and notebook datasets must not be published.
-2. In Railway, create a project from that GitHub repository and add a MySQL service. The Docker build intentionally fails if model files are absent or still LFS pointer files; verify that your deploy source/build environment fetches Git LFS objects.
+2. In Railway, create a project from that GitHub repository and add a MySQL service. The Docker build fetches the two large model files from the public GitHub LFS media endpoint when the source context contains pointer files, and verifies their exact sizes and SHA-256 hashes before continuing.
 3. Add a persistent volume to the web service mounted at `/data` so uploaded photos survive deploys and restarts.
 4. Configure the web service variables using the MySQL service's private connection details:
 

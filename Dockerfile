@@ -28,6 +28,8 @@ COPY backend/ /app/backend/
 COPY database/oralamp.sql /app/database/oralamp.sql
 COPY --from=frontend-build /app/frontend/dist /app/frontend/dist
 
+RUN python /app/backend/fetch_model_assets.py
+
 RUN python -c "from pathlib import Path; p=Path('/app/backend/ml/weights'); required={'hybrid_convnext_effv2_attention_BEST.keras':100_000_000,'hybrid_convnext_effv2_attention_gate_reference.npy':1_000_000,'hybrid_convnext_effv2_attention_gate.json':1,'hybrid_convnext_effv2_attention_threshold.json':1}; missing=[name for name,size in required.items() if not (p/name).is_file() or (p/name).stat().st_size < size]; raise SystemExit('Missing model artifacts or Git LFS pointers: '+', '.join(missing) if missing else 0)"
 
 WORKDIR /app/backend
