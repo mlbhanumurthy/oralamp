@@ -4,6 +4,7 @@
 **/__pycache__
 **/*.py[cod]
 **/.env
+.env.oracle
 backend/uploads
 backend/ml/weights_candidate
 frontend/node_modules

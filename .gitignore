@@ -1,4 +1,5 @@
 backend/.env
+.env.oracle
 backend/.venv/
 backend/uploads/
 backend/ml/weights/*.keras

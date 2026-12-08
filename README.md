@@ -82,32 +82,24 @@ Open `http://localhost:5173`. Vite forwards `/api` requests to Flask on port 500
 
 For a single server, run `npm run build` in `frontend/`. Flask then serves the built app at `http://localhost:5000`.
 
-## Public deployment (Railway)
+## Public deployment (Oracle Cloud Always Free)
 
-The production image serves the built React app and Flask API from one HTTPS origin, so the existing UI, session cookies, API routes, and language settings work without a separate frontend host. Railway is configured to build the root `Dockerfile`, run the idempotent schema bootstrap, and health-check `/api/health`.
+The Oracle deployment runs the existing Docker image with MySQL, persistent upload storage, and Caddy-managed HTTPS. MySQL is private to the Compose network; only ports 80 and 443 are public.
 
-1. Create a GitHub repository and push this project. Install Git LFS before adding files: `git lfs install`. The `.gitattributes` file stores the 418 MB classifier and its reference array in LFS; use `git add -f backend/ml/weights/hybrid_convnext_effv2_attention_BEST.keras backend/ml/weights/hybrid_convnext_effv2_attention_gate_reference.npy` to include them. The small threshold and gate JSON files are not ignored. The candidate weights, local `.env`, uploads, WAMP data, and notebook datasets must not be published.
-2. In Railway, create a project from that GitHub repository and add a MySQL service. The Docker build fetches the two large model files from the public GitHub LFS media endpoint when the source context contains pointer files, and verifies their exact sizes and SHA-256 hashes before continuing.
-3. Add a persistent volume to the web service mounted at `/data` so uploaded photos survive deploys and restarts.
-4. Configure the web service variables using the MySQL service's private connection details:
+1. Sign up or sign in to Oracle Cloud yourself. Use an **Always Free Ampere A1** Ubuntu instance with enough disk space for the image, model, database, and uploads. Do not upgrade to Pay As You Go. Free capacity may not be available in every region.
+2. In the instance's network security rules, allow inbound TCP ports 80 and 443 from the internet. Restrict SSH (port 22) to your own IP. Do not expose MySQL port 3306.
+3. Install Docker Engine and the Docker Compose plugin on the instance, then clone this repository. The image fetches and verifies the two large model files during its build.
+4. Copy `.env.oracle.example` to `.env.oracle`. Set `APP_DOMAIN` to `<instance-public-ip>.sslip.io` for a test hostname, or to a domain you control pointed at the instance. Replace all three password/secret placeholders with unique random values; never commit `.env.oracle`.
+5. From the repository root, start the stack:
 
-   ```text
-   DB_HOST=${{MySQL.MYSQLHOST}}
-   DB_PORT=${{MySQL.MYSQLPORT}}
-   DB_USER=${{MySQL.MYSQLUSER}}
-   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
-   DB_NAME=${{MySQL.MYSQLDATABASE}}
-   DB_CHARSET=utf8mb4
-   SECRET_KEY=<a newly generated random secret>
-   SESSION_COOKIE_SECURE=true
-   TRUST_PROXY=true
-   UPLOAD_DIR=/data/uploads
+   ```sh
+   docker compose --env-file .env.oracle -f compose.oracle.yaml up -d --build
    ```
 
-   Generate the secret locally with `python -c "import secrets; print(secrets.token_hex(32))"` and enter it as a Railway secret; never commit it. The startup command creates missing app tables in the provisioned database. Railway assigns the public HTTPS domain and `PORT`.
-5. Before sharing the URL, confirm the deploy health check passes, `/api/model/status` reports the classifier available, registration and sign-in work, and uploads persist after a restart. Choose a service plan with enough memory for TensorFlow and the 109-million-parameter model; the inference worker is limited to one process to avoid loading duplicate model copies.
+   The database and uploaded photos are stored in named Docker volumes. Caddy obtains and renews the HTTPS certificate for `APP_DOMAIN`.
+6. Verify `https://<APP_DOMAIN>/api/health` and `/api/model/status`, then test registration, sign-in, a screening, report generation, and that uploaded files survive a container restart. The app is screening support only, not a medical diagnosis.
 
-The model archive is large, so verify your Git LFS storage and hosting build limits before publishing. Railway account setup, resource billing, GitHub authorization, and issuing the public domain require access to your accounts and cannot be performed from this local workspace. MySQL 5.0/WAMP is for local development only and must not be used by the public deployment.
+Oracle Free Tier signup requires the account owner to complete identity verification; Oracle may place a temporary card authorization. Do not enter payment details through this workspace or enable paid billing. MySQL 5.0/WAMP remains local-development-only.
 
 ## Model files
 
