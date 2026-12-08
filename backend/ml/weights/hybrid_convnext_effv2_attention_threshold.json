@@ -1,0 +1,14 @@
+{
+  "threshold": 0.22999999999999998,
+  "threshold_selection": "validation set, maximin of precision/recall/specificity/F1",
+  "class_mapping": {
+    "Cancer": 1,
+    "Non-Cancer": 0
+  },
+  "positive_class": "Cancer",
+  "image_size": 224,
+  "resize": "tf.image.resize_with_pad, bilinear, antialias, pixel range 0-255",
+  "model_name": "Hybrid_ConvNeXt_EfficientNetV2_Attention",
+  "parameters": 108950241,
+  "dataset_id": "84ebdb312eeb"
+}

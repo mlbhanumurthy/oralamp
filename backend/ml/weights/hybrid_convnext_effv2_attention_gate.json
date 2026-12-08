@@ -1,0 +1,21 @@
+{
+  "threshold": 0.5507920384407043,
+  "feature_layers": [
+    "convnext_gap",
+    "effv2_gap"
+  ],
+  "embedding": "each layer L2-normalised, concatenated, L2-normalised again; cosine similarity",
+  "reference_file": "hybrid_convnext_effv2_attention_gate_reference.npy",
+  "reference_images": 527,
+  "image_size": 224,
+  "required_views": 7,
+  "target_submission_false_reject": 0.05,
+  "per_image_false_reject_budget": 0.007300831979014655,
+  "threshold_estimates": {
+    "leave_one_out": 0.5614166855812073,
+    "validation_to_train": 0.5507920384407043
+  },
+  "test_acceptance_rate": 0.9661016949152542,
+  "model_name": "Hybrid_ConvNeXt_EfficientNetV2_Attention",
+  "dataset_id": "84ebdb312eeb"
+}

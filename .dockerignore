@@ -1,0 +1,13 @@
+.git
+.venv
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.env
+backend/uploads
+backend/ml/weights_candidate
+frontend/node_modules
+frontend/dist
+notebooks
+database/oralamp_wamp_dev.sql
+*.log

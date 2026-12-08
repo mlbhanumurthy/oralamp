@@ -1,0 +1,2 @@
+backend/ml/weights/*.keras filter=lfs diff=lfs merge=lfs -text
+backend/ml/weights/*.npy filter=lfs diff=lfs merge=lfs -text
